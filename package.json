@@ -1,0 +1,33 @@
+{
+  "name": "room-booking-api",
+  "module": "src/server.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun run --watch src/server.ts",
+    "start": "bun run src/server.ts",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "prisma:studio": "prisma studio",
+    "db:seed": "bun run prisma/seed.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@types/bun": "latest",
+    "dotenv": "^17.4.2",
+    "prisma": "6.16.3",
+    "typescript": "5.7.3",
+    "vitest": "^4.1.11"
+  },
+  "dependencies": {
+    "@graphql-tools/schema": "^10.1.0",
+    "@prisma/client": "6.16.3",
+    "graphql": "^17.0.2",
+    "graphql-scalars": "^2.0.0",
+    "graphql-yoga": "^5.22.0"
+  }
+}

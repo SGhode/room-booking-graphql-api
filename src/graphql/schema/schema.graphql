@@ -1,0 +1,105 @@
+scalar DateTime
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+type Resource {
+  id: ID!
+  name: String!
+  capacity: Int!
+  createdAt: DateTime!
+  """
+  Bookings for this resource, newest-startTime-first pagination via BookingConnection.
+  """
+  bookings(first: Int = 20, after: String, status: BookingStatus): BookingConnection!
+}
+
+type Booking {
+  id: ID!
+  title: String!
+  startTime: DateTime!
+  endTime: DateTime!
+  status: BookingStatus!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  resource: Resource!
+}
+
+"""
+Relay-style cursor pagination, ordered by (startTime, id).
+"""
+type BookingEdge {
+  cursor: String!
+  node: Booking!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type BookingConnection {
+  edges: [BookingEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+"""
+One open interval where a resource has no CONFIRMED booking, within the
+queried [from, to) window.
+"""
+type AvailableSlot {
+  startTime: DateTime!
+  endTime: DateTime!
+}
+
+type Query {
+  resources: [Resource!]!
+  resource(id: ID!): Resource
+
+  """
+  Bookings across all resources, filterable. Cursor-paginated, ordered by startTime.
+  """
+  bookings(
+    resourceId: ID
+    status: BookingStatus
+    from: DateTime
+    to: DateTime
+    first: Int = 20
+    after: String
+  ): BookingConnection!
+
+  """
+  Free (non-overlapping-with-any-CONFIRMED-booking) slots for a resource within [from, to).
+  """
+  availability(resourceId: ID!, from: DateTime!, to: DateTime!): [AvailableSlot!]!
+}
+
+input CreateResourceInput {
+  name: String!
+  capacity: Int!
+}
+
+input CreateBookingInput {
+  resourceId: ID!
+  title: String!
+  startTime: DateTime!
+  endTime: DateTime!
+}
+
+input RescheduleBookingInput {
+  bookingId: ID!
+  startTime: DateTime!
+  endTime: DateTime!
+}
+
+type Mutation {
+  createResource(input: CreateResourceInput!): Resource!
+
+  createBooking(input: CreateBookingInput!): Booking!
+  rescheduleBooking(input: RescheduleBookingInput!): Booking!
+  cancelBooking(id: ID!): Booking!
+  deleteBooking(id: ID!): Boolean!
+}
